@@ -41,25 +41,28 @@ The system combines two independent analytical pipelines into one dashboard:
 ---
 
 ## 📁 Project Structure
-data-mining-dashboard/
 
-├── gui_app.py            # GUI layer — file upload, event binding, output rendering
-
-├── project1_logic.py     # Data mining & unsupervised learning (cleaning, PCA, K-Means)
-
-├── project2_logic.py     # Predictive modeling & supervised learning (Logistic Regression)
-
-├── project1_unclean.csv  # Sample raw dataset for Project 1 (customer data)
-
-├── project2_unclean.csv  # Sample raw dataset for Project 2 (transaction data)
-
+```
+Data-mining-project/
+├── gui_app.py                 # GUI layer — Gradio app with one tab per pipeline
+├── project1/
+│   └── project1_logic.py      # Cleaning, PCA & K-Means clustering
+├── project2/
+│   └── project2_logic.py      # Cleaning, feature engineering & Logistic Regression
+├── data/
+│   ├── project1_unclean.csv   # Sample raw customer data
+│   └── project2_unclean.csv   # Sample raw transaction data
+├── tests/                     # pytest suite for both pipelines
+├── docs/                      # Technical report (PDF)
+├── requirements.txt
 └── README.md
+```
 
 The codebase follows a **3-layer modular design**:
 
-1. **GUI layer** (`gui_app.py`) — handles file upload, triggers pipelines, displays results
-2. **Unsupervised learning logic** (`project1_logic.py`) — cleaning, PCA, clustering
-3. **Supervised learning logic** (`project2_logic.py`) — feature engineering, classification
+1. **GUI layer** (`gui_app.py`) — handles file upload, triggers pipelines, displays results (one tab per project)
+2. **Unsupervised learning logic** (`project1/project1_logic.py`) — cleaning, PCA, clustering
+3. **Supervised learning logic** (`project2/project2_logic.py`) — feature engineering, classification
 
 This separation keeps the UI free of analytical logic and makes each module independently testable.
 
@@ -129,7 +132,11 @@ Each processing stage is logged for transparency and traceability.
 
 ### Feature Engineering
 
-- **Item Count Extraction** — converts the `Items_Purchased` text field into a numeric count (number of comma-separated items)
+- **Date parsing** — the raw data mixes `2023/4/3`, `2023-04-05` and `03-04-2023`; each format is parsed explicitly so day-first and year-first dates are never confused
+- **Item Count** — converts the `Items_Purchased` text field into a numeric count (blank and missing entries ignored)
+- **Calendar features** — day of week and day of month from the transaction date
+
+> **No target leakage:** the label is *"Amount above the median"*, so `Amount` itself is deliberately **not** used as an input feature.
 
 ### Model Pipeline
 
@@ -137,7 +144,7 @@ Each processing stage is logged for transparency and traceability.
 |---|---|
 | Train/test split | 75/25 split, **stratified** to preserve class balance |
 | Model | `LogisticRegression(max_iter=1000)` |
-| Evaluation | Confusion matrix visualization (`ConfusionMatrixDisplay`) |
+| Evaluation | Test accuracy vs. majority-class baseline + confusion matrix (`ConfusionMatrixDisplay`) |
 | Interpretability | Feature importance via `model.coef_` |
 
 ---
@@ -148,10 +155,12 @@ Each processing stage is logged for transparency and traceability.
 
 - Python 3.9+
 
-### 1 — Install dependencies
+### 1 — Clone and install
 
 ```bash
-pip install gradio pandas numpy scikit-learn matplotlib plotly
+git clone https://github.com/yomnaElmenawy/Data-mining-project.git
+cd Data-mining-project
+pip install -r requirements.txt
 ```
 
 ### 2 — Run the dashboard
@@ -163,9 +172,15 @@ python gui_app.py
 ### 3 — Use it
 
 1. Open the local Gradio URL printed in the terminal
-2. Upload a CSV file (e.g. `project1_unclean.csv` or `project2_unclean.csv`)
-3. Click **Run** to trigger the analysis pipeline
-4. View logs, plots, and the cleaned/processed dataset directly in the browser
+2. Pick the **Project 1** or **Project 2** tab
+3. Upload the matching sample file from `data/`
+4. Click **Run Analysis** and view logs, plots, and the cleaned dataset in the browser
+
+### 4 — Run the tests
+
+```bash
+pytest
+```
 
 ---
 
@@ -173,8 +188,8 @@ python gui_app.py
 
 | File | Used by | Contents |
 |---|---|---|
-| `project1_unclean.csv` | Project 1 | Raw customer demographic data (age, gender, etc.) with missing/invalid values |
-| `project2_unclean.csv` | Project 2 | Raw transaction data (`Transaction_ID`, `Items_Purchased`, `Date`, `Amount`) with inconsistent formats and missing values |
+| `data/project1_unclean.csv` | Project 1 | Raw customer demographic data (age, gender, etc.) with missing/invalid values |
+| `data/project2_unclean.csv` | Project 2 | Raw transaction data (`Transaction_ID`, `Items_Purchased`, `Date`, `Amount`) with inconsistent formats and missing values |
 
 > Both sample datasets are intentionally "dirty" — inconsistent date formats, missing values, and messy text fields — to demonstrate the dashboard's automated cleaning capabilities.
 
@@ -189,6 +204,12 @@ python gui_app.py
 
 ---
 
+## 📈 Results Note
+
+With leakage removed, the Project 2 classifier scores about the same as always predicting the majority class on the sample data. In other words, item count and purchase date alone don't predict whether a transaction is above the median amount. The dashboard reports the baseline next to the accuracy so this is visible rather than hidden.
+
+---
+
 ## 🔭 Future Extensions
 
 - Support for additional datasets and file formats
@@ -199,4 +220,4 @@ python gui_app.py
 
 ## 📄 License
 
-Built as a Data Mining course project.
+MIT — see [LICENSE](LICENSE). Built as a Data Mining course project.
