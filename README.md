@@ -4,6 +4,7 @@
 
 **An end-to-end, GUI-driven data mining pipeline — upload a raw CSV and get cleaning, clustering, and classification with zero code.**
 
+[![tests](https://github.com/yomnaElmenawy/Data-mining-project/actions/workflows/tests.yml/badge.svg)](https://github.com/yomnaElmenawy/Data-mining-project/actions/workflows/tests.yml)
 [![Python](https://img.shields.io/badge/Python-3.x-3776AB?style=flat-square&logo=python&logoColor=white)](https://python.org)
 [![Gradio](https://img.shields.io/badge/Gradio-UI-FF7C00?style=flat-square&logo=gradio&logoColor=white)](https://gradio.app)
 [![scikit-learn](https://img.shields.io/badge/scikit--learn-ML-F7931E?style=flat-square&logo=scikitlearn&logoColor=white)](https://scikit-learn.org)
