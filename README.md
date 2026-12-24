@@ -70,35 +70,23 @@ This separation keeps the UI free of analytical logic and makes each module inde
 ---
 
 ## 🏗️ Architecture
+
+```text
 User uploads CSV
-
-│
-
-▼
-
+        │
+        ▼
 Gradio GUI (gui_app.py)
-
-│
-
-▼
-
+        │
+        ▼
 Processing logic (project1_logic.py / project2_logic.py)
-
-│
-
-├── Data validation & cleaning
-
-├── Feature engineering
-
-├── Model execution (PCA / K-Means / Logistic Regression)
-
-└── Logging at every stage
-
-│
-
-▼
-
+        ├── Data validation & cleaning
+        ├── Feature engineering
+        ├── Model execution (PCA / K-Means / Logistic Regression)
+        └── Logging at every stage
+        │
+        ▼
 Visualizations, logs & processed data → rendered back in GUI
+```
 
 Each processing stage is logged for transparency and traceability.
 
